@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script>
     try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
@@ -60,7 +60,8 @@
     <nav class="chips" aria-label="تصفية">
       <button class="chip is-active" data-filter="all" type="button">الكل</button>
       <button class="chip" data-filter="app" type="button">تطبيقات</button>
-      <button class="chip" data-filter="web" type="button">مواقع</button>
+      <button class="chip" data-filter="org" type="button">مؤسسات</button>
+      <button class="chip" data-filter="web" type="button">مواقع أخرى</button>
     </nav>
 
     <section class="section" data-section="app">
@@ -69,8 +70,14 @@
       <div class="grid" id="grid-app"></div>
     </section>
 
+    <section class="section" data-section="org">
+      <h2 class="section-title">مواقع المؤسسات</h2>
+      <p class="hint">أنظمة وحاسبات ومراجع لعمل نقابة المحامين.</p>
+      <div class="grid" id="grid-org"></div>
+    </section>
+
     <section class="section" data-section="web">
-      <h2 class="section-title">المواقع</h2>
+      <h2 class="section-title">مواقع أخرى</h2>
       <div class="grid" id="grid-web"></div>
     </section>
 
@@ -131,6 +138,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
