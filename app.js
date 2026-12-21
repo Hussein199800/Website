@@ -101,12 +101,13 @@
     return norm([p.name, p.tagline, p.what].concat(p.features || []).join(' '));
   }
 
-  function group(p) { return p.status === 'dev' ? 'dev' : p.type; }
+  // "section": "org" يضع الموقع في «مواقع المؤسسات» بدل «مواقع أخرى»
+  function group(p) { return p.status === 'dev' ? 'dev' : (p.section || p.type); }
 
   function render() {
     var q = norm(state.query.trim());
     var shown = 0;
-    ['app', 'web', 'dev'].forEach(function (key) {
+    ['app', 'org', 'web', 'dev'].forEach(function (key) {
       var grid = $('#grid-' + key);
       var section = document.querySelector('[data-section="' + key + '"]');
       var items = state.projects.filter(function (p) {
@@ -145,7 +146,7 @@
 
   function countUp() {
     var counts = { app: 0, web: 0, dev: 0 };
-    state.projects.forEach(function (p) { counts[group(p)]++; });
+    state.projects.forEach(function (p) { counts[p.status === 'dev' ? 'dev' : p.type]++; });
     document.querySelectorAll('[data-count]').forEach(function (b) {
       var target = counts[b.dataset.count] || 0;
       if (reduceMotion) { b.textContent = target; return; }

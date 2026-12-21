@@ -216,6 +216,7 @@
     {
       "id": "pension-platform",
       "type": "web",
+      "section": "org",
       "name": "منصة تقاعد المحامين",
       "tagline": "ملفات التقاعد ورواتبها بين المركزية والفروع",
       "version": "",
@@ -245,6 +246,7 @@
     {
       "id": "pension",
       "type": "web",
+      "section": "org",
       "name": "حاسبة المحامي",
       "tagline": "الراتب التقاعدي، والانتساب والرسوم",
       "version": "",
@@ -314,6 +316,7 @@
     {
       "id": "agencies",
       "type": "web",
+      "section": "org",
       "name": "نظام تدقيق الوكالات",
       "tagline": "تدقيق سجلات الوكالات القضائية ومبالغها",
       "version": "2026.11.27",
@@ -342,6 +345,7 @@
     {
       "id": "encyclopedia",
       "type": "web",
+      "section": "org",
       "name": "موسوعة نقابة المحامين",
       "tagline": "قوانين وأنظمة مهنة المحاماة في سوريا",
       "version": "",
