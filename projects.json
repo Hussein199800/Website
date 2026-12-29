@@ -11,7 +11,7 @@
       "type": "app",
       "name": "سكينة",
       "tagline": "أذكار وقرآن بدون إنترنت",
-      "version": "1.5.2",
+      "version": "1.6.0",
       "icon": "assets/icons/sakina.png",
       "url": "https://github.com/Hussein199800/sakina/releases/latest/download/sakina.apk",
       "what": "رفيقك الروحي اليومي: أذكار وقرآن ومواقيت صلاة، كل شيء يعمل بدون إنترنت.",
@@ -34,7 +34,7 @@
       "color": "#1f7a55",
       "repo": "Hussein199800/sakina",
       "apk": "sakina.apk",
-      "updated": "2026-12-24"
+      "updated": "2026-12-28"
     },
     {
       "id": "sayl",
