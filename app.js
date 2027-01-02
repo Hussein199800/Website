@@ -70,67 +70,39 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 5000);
   }
 
-  // لون التطبيق أرضية للبطاقة، والنص أبيض أو داكن حسب فتاحة اللون
-  function isLight(hex) {
-    var n = parseInt(String(hex || '#000000').slice(1), 16);
-    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-    return 0.2126 * f(n >> 16 & 255) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255) > 0.2;
-  }
-
   function icon(p, size) {
     return el('img', { class: 'app-icon', src: p.icon, alt: '', width: size, height: size });
   }
 
-  // اسم المشروع زر يغطي البطاقة كلها ويفتح التفاصيل؛ زر التحميل فوقه
-  function titleButton(p) {
-    var b = el('button', { class: 'cover', type: 'button', 'aria-haspopup': 'dialog', text: p.name });
-    b.addEventListener('click', function () { openSheet(p, b); });
-    return el('h3', {}, [b]);
-  }
-
+  // زر i يفتح التفاصيل، والضغط على أي مكان فارغ من البطاقة يفتحها أيضاً
   function card(p) {
     var dev = p.status === 'dev';
-    var node = el('article', { class: 'card' + (dev ? ' is-dev' : '') + (isLight(p.color) ? ' on-light' : '') }, [
-      icon(p, 84),
+    var info = el('button', { class: 'info-btn', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': 'تفاصيل ' + p.name }, [infoIcon()]);
+    var node = el('article', { class: 'card' }, [
+      icon(p, 64),
       el('div', { class: 'card-text' }, [
-        titleButton(p),
+        el('h3', { text: p.name }),
         el('p', { class: 'tagline', text: p.tagline })
       ]),
+      info,
       el('div', { class: 'card-foot' }, [
         actionLink(p, 'btn'),
-        el('span', { class: 'ver', text: [dev ? 'غير مكتمل' : '', p.version].filter(Boolean).join(' · ') })
+        dev ? el('span', { class: 'tag', text: 'غير مكتمل' }) : null,
+        p.version ? el('span', { class: 'ver', text: p.version }) : null
       ])
     ]);
-    node.style.setProperty('--c', p.color);
+    node.addEventListener('click', function (e) {
+      if (!e.target.closest('a')) openSheet(p, info);
+    });
     return node;
   }
 
-  function listRow(p) {
-    return el('article', { class: 'row' }, [
-      icon(p, 60),
-      el('div', { class: 'card-text' }, [titleButton(p), el('p', { class: 'tagline', text: p.tagline })]),
-      actionLink(p, 'btn')
-    ]);
-  }
-
-  /* ---------- السوق: كل تطبيق دكان، وغير المكتمل بابه مسكّر ---------- */
-  function street() {
+  /* ---------- رصيف الأيقونات: الجاهز أولاً ثم غير المكتمل ---------- */
+  function dock() {
     var apps = state.projects.filter(function (p) { return p.type === 'app'; });
     apps.sort(function (a, b) { return (a.status === 'dev') - (b.status === 'dev'); });
-    $('#street').replaceChildren.apply($('#street'), apps.map(function (p, i) {
-      var dev = p.status === 'dev';
-      var b = el('button', { class: 'shop' + (dev ? ' is-shut' : ''), type: 'button', 'aria-haspopup': 'dialog', 'aria-label': p.name + (dev ? '، غير مكتمل' : '') }, [
-        el('span', { class: 'upper' }, [el('i'), el('i')]),
-        el('span', { class: 'sign', text: p.name }),
-        el('span', { class: 'awning' }),
-        el('span', { class: 'door' }, [
-          el('span', { class: 'shutter' }),
-          icon(p, 76),
-          dev ? el('span', { class: 'tag', text: 'غير مكتمل' }) : null
-        ])
-      ]);
-      b.style.setProperty('--c', p.color);
-      b.style.setProperty('--i', i);
+    $('#dock').replaceChildren.apply($('#dock'), apps.map(function (p) {
+      var b = el('button', { type: 'button', 'aria-haspopup': 'dialog', title: p.name, 'aria-label': p.name }, [icon(p, 64)]);
       b.addEventListener('click', function () { openSheet(p, b); });
       return b;
     }));
@@ -156,7 +128,7 @@
       var items = state.projects.filter(function (p) {
         return group(p) === key && (!q || searchText(p).indexOf(q) !== -1);
       });
-      var cards = items.map(key === 'app' || key === 'dev' ? card : listRow);
+      var cards = items.map(card);
       grid.replaceChildren.apply(grid, cards);
       var visible = items.length > 0 && (state.filter === 'all' || state.filter === key);
       section.hidden = !visible;
@@ -233,7 +205,7 @@
   }
   function syncThemeColor() {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = currentTheme() === 'dark' ? '#1d1b45' : '#ffc531';
+    if (meta) meta.content = currentTheme() === 'dark' ? '#161618' : '#f5f5f7';
   }
 
   /* ---------- Wire up ---------- */
@@ -269,7 +241,7 @@
 
   function init(data) {
     state.projects = data.projects || [];
-    street();
+    dock();
     if (data.contact) {
       $('#tg').href = data.contact.telegram;
       $('#wa').href = data.contact.whatsapp;
