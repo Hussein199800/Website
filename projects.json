@@ -1,10 +1,4 @@
 {
-  "featured": [
-    "pension-platform",
-    "sakina",
-    "sayl",
-    "encyclopedia"
-  ],
   "projects": [
     {
       "id": "sakina",
@@ -184,12 +178,66 @@
       "updated": "2026-11-28"
     },
     {
+      "id": "siraj",
+      "type": "app",
+      "status": "dev",
+      "name": "سِراج",
+      "tagline": "السيرة النبوية من قبل المولد إلى الوفاة",
+      "version": "",
+      "icon": "assets/icons/siraj.svg",
+      "repo": "Hussein199800/-",
+      "apkPattern": "^siraj(?!-(debug|unsigned)).*\\.apk$",
+      "url": "https://github.com/Hussein199800/-/releases/latest",
+      "available": false,
+      "what": "تطبيق للسيرة النبوية بالعربية والإنجليزية، كل خبر فيه معه مرجعه. يعمل كله بلا إنترنت وبلا حساب.",
+      "features": [
+        "أحداث السيرة بالترتيب، من قبل المولد إلى الوفاة",
+        "المصدر مكتوب تحت كل خبر، مع بيان ما لا يثبت من الأخبار المشهورة",
+        "الصحابة وآل البيت والأماكن والمصطلحات",
+        "وضع خاص للأطفال بقصص ونجوم",
+        "أسئلة لتثبيت ما قرأت",
+        "بلا إذن إنترنت ولا إعلانات ولا تتبّع"
+      ],
+      "audience": "لكل من يريد قراءة السيرة من مصادرها، وللعائلات مع أطفالها.",
+      "goal": "سيرة موثّقة وسهلة القراءة في الجيب.",
+      "whatsNew": [],
+      "note": "لم يراجع المادة بعد أحد من أهل العلم.",
+      "color": "#6b3672"
+    },
+    {
+      "id": "netfusion",
+      "type": "app",
+      "status": "dev",
+      "name": "نت فيوجن",
+      "tagline": "كل خطوط الإنترنت في هاتفك معاً",
+      "version": "0.3.0",
+      "icon": "assets/icons/netfusion.svg",
+      "repo": "Hussein199800/net-merge-full",
+      "apkPattern": "arm64-v8a.*\\.apk$",
+      "url": "https://github.com/Hussein199800/net-merge-full/releases/latest",
+      "available": false,
+      "what": "NetFusion يوزّع اتصالات التطبيقات على Wi‑Fi وبيانات الهاتف وEthernet في الوقت نفسه. يعمل داخل الهاتف، بلا خادم وسيط ولا حساب.",
+      "features": [
+        "دمج الخطوط: التنزيل متعدد الاتصالات يستفيد من مجموع السرعات تقريباً",
+        "عند انقطاع خط، ينتقل كل اتصال جديد إلى خط يعمل",
+        "قاعدة لكل تطبيق، واختيار عنوان الخروج (IP)",
+        "إضافة خادم VPN من عندك: WireGuard أو OpenVPN أو Shadowsocks",
+        "DNS مشفّر لكل التطبيقات مع قياس السرعة",
+        "إحصائيات لكل خط، وحد شهري لبيانات الهاتف"
+      ],
+      "audience": "لمن عنده أكثر من خط إنترنت ويريد الاستفادة منها كلها.",
+      "goal": "إنترنت أسرع وأثبت من الخطوط الموجودة عندك أصلاً.",
+      "whatsNew": [],
+      "note": "الاتصال الواحد يبقى على خط واحد، فلا تتجاوز سرعته سرعة ذلك الخط.",
+      "color": "#123a5c"
+    },
+    {
       "id": "rasidi",
       "type": "app",
       "status": "dev",
       "name": "رصيدي",
       "tagline": "دفترك المالي الشخصي بالعربي",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "icon": "assets/icons/rasidi.svg",
       "repo": "Hussein199800/xxx",
       "apkPattern": "^rasidi-.*\\.apk$",
@@ -211,7 +259,14 @@
         "السندات وكشف الحساب والطباعة",
         "أفراد البيت، والميزانيات الشهرية، والفواتير المتكررة"
       ],
-      "color": "#0F5F3E"
+      "color": "#0F5F3E",
+      "note": "النسخة التجريبية للتجربة فقط: تُثبَّت كتطبيق منفصل، فلا تعتمد عليها وحدها لحساباتك.",
+      "beta": {
+        "version": "1.5.0-beta1",
+        "url": "https://github.com/Hussein199800/xxx/raw/HEAD/dist/rasidi-1.5.0-beta1.apk"
+      },
+      "betaDir": "dist",
+      "betaPattern": "^rasidi-.*\\.apk$"
     },
     {
       "id": "pension-platform",

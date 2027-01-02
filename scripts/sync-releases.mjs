@@ -1,6 +1,7 @@
 // يحدّث projects.json من المستودعات:
 // - التطبيقات (لها "repo"): رقم الإصدار، و«شو الجديد» من ملاحظات الإصدار، وتفعيل زر التحميل
 //   إذا وُجد ملف الـ APK ("apk" باسم ثابت، أو "apkPattern" تعبير نمطي لاسم يتغيّر مع كل إصدار).
+// - النسخة التجريبية لتطبيق لم يصدر بعد ("betaDir" + "betaPattern"): أحدث APK داخل مجلد في المستودع.
 // - المواقع (لها "repo"): تاريخ آخر تحديث من آخر commit.
 // الاستخدام: GITHUB_TOKEN=... node scripts/sync-releases.mjs
 import { readFile, writeFile } from 'node:fs/promises';
@@ -91,6 +92,30 @@ export function apply(project, release) {
   return p;
 }
 
+// أحدث نسخة تجريبية بين ملفات المجلد، بمقارنة الأرقام (1.10 أحدث من 1.9)
+export function pickBeta(project, files) {
+  const pattern = new RegExp(project.betaPattern);
+  const names = (files || []).map((f) => f.name).filter((n) => pattern.test(n));
+  if (!names.length) return null;
+  const name = names.sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
+  const version = (name.match(/\d+(?:\.\d+)+(?:-[a-z]+\d*)?/i) || [''])[0];
+  return { version, url: `https://github.com/${project.repo}/raw/HEAD/${project.betaDir}/${name}` };
+}
+
+// تبقى النسخة التجريبية ما دام التطبيق غير مكتمل، وتُحذف مع أول إصدار
+export function applyBeta(project, files) {
+  const p = { ...project };
+  if (p.status !== 'dev') {
+    for (const k of ['beta', 'betaDir', 'betaPattern', 'note']) delete p[k];
+    return p;
+  }
+  const beta = pickBeta(p, files);
+  if (!beta) { delete p.beta; return p; }
+  p.beta = beta;
+  p.version = beta.version.replace(/-.*/, '') || p.version;
+  return p;
+}
+
 async function main() {
   const raw = await readFile(FILE, 'utf8');
   const data = JSON.parse(raw);
@@ -101,6 +126,9 @@ async function main() {
     try {
       if (p.type === 'app') {
         data.projects[i] = apply(p, await latestRelease(p.repo));
+        if (p.betaDir) {
+          data.projects[i] = applyBeta(data.projects[i], await api(`repos/${p.repo}/contents/${p.betaDir}`));
+        }
         console.log(`${p.id}: v${data.projects[i].version}${data.projects[i].available === false ? ' (غير متاح)' : ''}`);
       } else {
         const date = await lastCommitDate(p.repo, p.branch);

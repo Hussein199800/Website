@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bullets, apply } from './sync-releases.mjs';
+import { bullets, apply, applyBeta } from './sync-releases.mjs';
 
 const base = { id: 'x', type: 'app', repo: 'o/x', apk: 'x.apk', version: '1.0.0', whatsNew: 'قديم', url: 'old' };
 
@@ -78,4 +78,26 @@ test('apply: release without the APK keeps the app in development', () => {
   const p = apply({ ...base, status: 'dev' }, { tag_name: 'v1.0.0', body: '', assets: [] });
   assert.equal(p.status, 'dev');
   assert.equal(p.available, false);
+});
+
+const betaApp = { ...base, status: 'dev', available: false, betaDir: 'dist', betaPattern: '^x-.*\\.apk$', note: 'تجريبي' };
+
+test('applyBeta: picks the newest APK numerically and ignores other files', () => {
+  const p = applyBeta(betaApp, ['x-1.10.0-beta1.apk', 'x-1.9.0-beta2.apk', 'x-1.11.0-beta1.apk.sha256'].map((name) => ({ name })));
+  assert.deepEqual(p.beta, { version: '1.10.0-beta1', url: 'https://github.com/o/x/raw/HEAD/dist/x-1.10.0-beta1.apk' });
+  assert.equal(p.version, '1.10.0');
+});
+
+test('applyBeta: folder gone removes the beta link; a real release drops beta fields', () => {
+  assert.equal(applyBeta({ ...betaApp, beta: { version: '1', url: 'u' } }, null).beta, undefined);
+  const p = applyBeta({ ...betaApp, status: undefined, beta: { version: '1', url: 'u' } }, []);
+  assert.equal(p.beta, undefined);
+  assert.equal(p.note, undefined);
+});
+
+test('siraj pattern: debug and unsigned builds are never published', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const data = JSON.parse(await readFile(new URL('../projects.json', import.meta.url), 'utf8'));
+  const re = new RegExp(data.projects.find((p) => p.id === 'siraj').apkPattern);
+  assert.deepEqual(['siraj.apk', 'siraj-0.11.0.apk', 'siraj-debug.apk', 'siraj-unsigned.apk'].map((n) => re.test(n)), [true, true, false, false]);
 });
