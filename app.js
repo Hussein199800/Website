@@ -91,7 +91,7 @@
         p.version ? el('span', { class: 'ver', text: p.version }) : null
       ])
     ]);
-    node.style.setProperty('--c', p.color);
+    node.style.setProperty('--c', p.tint || p.color);
     node.addEventListener('click', function (e) {
       if (!e.target.closest('a')) openSheet(p, info);
     });
@@ -105,6 +105,7 @@
     $('#dock').replaceChildren.apply($('#dock'), apps.map(function (p, i) {
       var b = el('button', { type: 'button', 'aria-haspopup': 'dialog', title: p.name, 'aria-label': p.name }, [icon(p, 64)]);
       b.style.setProperty('--i', i);
+      b.style.setProperty('--c', p.tint || p.color);
       b.addEventListener('click', function () { openSheet(p, b); });
       return b;
     }));
@@ -206,6 +207,7 @@
   function openSheet(p, opener) {
     lastFocus = opener || document.activeElement;
     var label = LABELS[p.type];
+    $('#sheet').style.setProperty('--c', p.tint || p.color);
     $('#sheetIcon').src = p.icon;
     $('#sheetTitle').textContent = p.name;
     $('#sheetMeta').textContent = label.type + (p.version ? ' · v' + p.version : '') + (p.status === 'dev' ? ' · غير مكتمل' : '') + (p.updated ? ' · آخر تحديث ' + formatDate(p.updated) : '');
