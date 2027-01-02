@@ -91,6 +91,7 @@
         p.version ? el('span', { class: 'ver', text: p.version }) : null
       ])
     ]);
+    node.style.setProperty('--c', p.color);
     node.addEventListener('click', function (e) {
       if (!e.target.closest('a')) openSheet(p, info);
     });
@@ -101,11 +102,51 @@
   function dock() {
     var apps = state.projects.filter(function (p) { return p.type === 'app'; });
     apps.sort(function (a, b) { return (a.status === 'dev') - (b.status === 'dev'); });
-    $('#dock').replaceChildren.apply($('#dock'), apps.map(function (p) {
+    $('#dock').replaceChildren.apply($('#dock'), apps.map(function (p, i) {
       var b = el('button', { type: 'button', 'aria-haspopup': 'dialog', title: p.name, 'aria-label': p.name }, [icon(p, 64)]);
+      b.style.setProperty('--i', i);
       b.addEventListener('click', function () { openSheet(p, b); });
       return b;
     }));
+    magnify($('#dock'));
+  }
+
+  /* ---------- الحركة ---------- */
+  var calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  // الأيقونات تكبر حول الإصبع أو المؤشر مثل رصيف الماك
+  function magnify(root) {
+    var buttons = Array.prototype.slice.call(root.children);
+    function reset() { buttons.forEach(function (b) { b.style.scale = ''; }); }
+    root.addEventListener('pointermove', function (e) {
+      if (calm.matches) return;
+      var box = root.getBoundingClientRect();
+      var scales = buttons.map(function (b) {
+        var dx = e.clientX - (box.left + root.clientLeft + b.offsetLeft + b.offsetWidth / 2);
+        var dy = e.clientY - (box.top + root.clientTop + b.offsetTop + b.offsetHeight / 2);
+        return 1 + 0.3 * Math.max(0, 1 - Math.hypot(dx, dy) / 130);
+      });
+      buttons.forEach(function (b, i) { b.style.scale = scales[i].toFixed(3); });
+    });
+    ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (n) { root.addEventListener(n, reset); });
+  }
+
+  // البطاقة تصعد بنعومة عند وصولها للشاشة
+  var observer = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); observer.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -5% 0px' }) : null;
+
+  function moveThumb() {
+    var on = document.querySelector('.chip.is-active');
+    $('#thumb').style.width = on.offsetWidth + 'px';
+    $('#thumb').style.transform = 'translateX(' + on.offsetLeft + 'px)';
+  }
+
+  function greet() {
+    var hour = new Date().getHours();
+    $('#greet').textContent = hour >= 4 && hour < 12 ? 'صباح الخير' : hour >= 17 || hour < 4 ? 'مساء الخير' : 'أهلاً';
   }
 
   // البحث في الاسم والوصف والميزات، مع تجاهل الفرق بين الهمزات والتاء المربوطة والألف المقصورة
@@ -119,7 +160,9 @@
   // "section": "org" يضع الموقع في «مواقع المؤسسات» بدل «مواقع أخرى»
   function group(p) { return p.status === 'dev' ? 'dev' : (p.section || p.type); }
 
-  function render() {
+  // عند الكتابة في البحث تظهر النتائج فوراً بلا حركة
+  function render(still) {
+    if (observer) observer.disconnect();
     var q = norm(state.query.trim());
     var shown = 0;
     ['app', 'org', 'web', 'dev'].forEach(function (key) {
@@ -129,6 +172,10 @@
         return group(p) === key && (!q || searchText(p).indexOf(q) !== -1);
       });
       var cards = items.map(card);
+      cards.forEach(function (c, i) {
+        c.style.setProperty('--i', i % 3);
+        if (still || !observer) c.classList.add('still'); else observer.observe(c);
+      });
       grid.replaceChildren.apply(grid, cards);
       var visible = items.length > 0 && (state.filter === 'all' || state.filter === key);
       section.hidden = !visible;
@@ -177,18 +224,45 @@
     action.id = 'sheetAction';
     old.replaceWith(action);
     $('#sheetHint').hidden = !(p.type === 'app' && (isReady(p) || p.beta));
+    clearTimeout(closing);
+    $('#sheet').classList.remove('is-closing');
+    $('#backdrop').classList.remove('is-closing');
+    $('#sheet').style.translate = '';
     $('#backdrop').hidden = false;
     $('#sheet').hidden = false;
     document.body.classList.add('no-scroll');
     $('#sheetClose').focus();
   }
 
+  var closing = null;
   function closeSheet() {
-    if ($('#sheet').hidden) return;
-    $('#sheet').hidden = true;
-    $('#backdrop').hidden = true;
+    var sheet = $('#sheet');
+    if (sheet.hidden || sheet.classList.contains('is-closing')) return;
+    sheet.classList.add('is-closing');
+    $('#backdrop').classList.add('is-closing');
     document.body.classList.remove('no-scroll');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    closing = setTimeout(function () {
+      sheet.hidden = true;
+      $('#backdrop').hidden = true;
+      sheet.style.translate = '';
+    }, calm.matches ? 0 : 220);
+  }
+
+  // على الجوال: اسحب النافذة من رأسها للأسفل لتغلق
+  function swipeToClose() {
+    var sheet = $('#sheet'), head = document.querySelector('.sheet-head'), from = null, dy = 0;
+    head.addEventListener('touchstart', function (e) { from = e.touches[0].clientY; dy = 0; }, { passive: true });
+    head.addEventListener('touchmove', function (e) {
+      if (from === null) return;
+      dy = Math.max(0, e.touches[0].clientY - from);
+      sheet.style.translate = '0 ' + dy + 'px';
+    }, { passive: true });
+    head.addEventListener('touchend', function () {
+      from = null;
+      if (dy > 90) closeSheet(); else sheet.style.translate = '';
+    });
+    head.addEventListener('touchcancel', function () { from = null; sheet.style.translate = ''; });
   }
 
   /* ---------- Theme ---------- */
@@ -199,9 +273,12 @@
   }
   function toggleTheme() {
     var next = currentTheme() === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
+    function apply() {
+      document.documentElement.dataset.theme = next;
+      syncThemeColor();
+    }
     try { localStorage.setItem('theme', next); } catch (e) {}
-    syncThemeColor();
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(apply); else apply();
   }
   function syncThemeColor() {
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -210,7 +287,7 @@
 
   /* ---------- Wire up ---------- */
   function bind() {
-    $('#search').addEventListener('input', function (e) { state.query = e.target.value; render(); });
+    $('#search').addEventListener('input', function (e) { state.query = e.target.value; render(true); });
     document.querySelectorAll('.chip').forEach(function (chip) {
       chip.addEventListener('click', function () {
         state.filter = chip.dataset.filter;
@@ -218,6 +295,7 @@
           c.classList.toggle('is-active', c === chip);
           c.setAttribute('aria-pressed', c === chip);
         });
+        moveThumb();
         render();
       });
     });
@@ -235,6 +313,11 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
+    swipeToClose();
+    greet();
+    moveThumb();
+    window.addEventListener('resize', moveThumb);
+    if (document.fonts) document.fonts.ready.then(moveThumb);
     $('#year').textContent = new Date().getFullYear();
     syncThemeColor();
   }
